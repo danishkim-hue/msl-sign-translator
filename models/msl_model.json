@@ -1,0 +1,139 @@
+{
+  "architecture": "MSL_LSTM",
+  "sequenceLen": 5,
+  "featureDim": 126,
+  "lstm1Units": 128,
+  "lstm2Units": 64,
+  "dense1Units": 128,
+  "numClasses": 34,
+  "labels": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "Z",
+    "eat",
+    "hello",
+    "help",
+    "name",
+    "no",
+    "sorry",
+    "telephone",
+    "thank_you"
+  ],
+  "weightsFile": "models/msl_weights.bin",
+  "totalBytes": 771720,
+  "tensors": {
+    "lstm1_kernel": {
+      "shape": [
+        512,
+        126
+      ],
+      "byteOffset": 0,
+      "length": 64512
+    },
+    "lstm1_recurrent": {
+      "shape": [
+        512,
+        128
+      ],
+      "byteOffset": 258048,
+      "length": 65536
+    },
+    "lstm1_bias": {
+      "shape": [
+        512
+      ],
+      "byteOffset": 520192,
+      "length": 512
+    },
+    "bn1_scale": {
+      "shape": [
+        128
+      ],
+      "byteOffset": 522240,
+      "length": 128
+    },
+    "bn1_bias": {
+      "shape": [
+        128
+      ],
+      "byteOffset": 522752,
+      "length": 128
+    },
+    "lstm2_kernel": {
+      "shape": [
+        256,
+        128
+      ],
+      "byteOffset": 523264,
+      "length": 32768
+    },
+    "lstm2_recurrent": {
+      "shape": [
+        256,
+        64
+      ],
+      "byteOffset": 654336,
+      "length": 16384
+    },
+    "lstm2_bias": {
+      "shape": [
+        256
+      ],
+      "byteOffset": 719872,
+      "length": 256
+    },
+    "dense1_kernel": {
+      "shape": [
+        128,
+        64
+      ],
+      "byteOffset": 720896,
+      "length": 8192
+    },
+    "dense1_bias": {
+      "shape": [
+        128
+      ],
+      "byteOffset": 753664,
+      "length": 128
+    },
+    "output_kernel": {
+      "shape": [
+        34,
+        128
+      ],
+      "byteOffset": 754176,
+      "length": 4352
+    },
+    "output_bias": {
+      "shape": [
+        34
+      ],
+      "byteOffset": 771584,
+      "length": 34
+    }
+  }
+}

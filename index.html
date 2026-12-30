@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSL Sign Language Translator — Real-Time Web AI</title>
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar glass-panel">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🤟</div>
+        <div>
+          <h1 id="appTitle">MSL Sign Language Recognition</h1>
+          <p id="appSubtitle" class="brand-sub">
+            MediaPipe Dual-Hand Tracking + LSTM Neural Network (34 Classes)
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-pill" id="modelStatusPill">
+          <span class="status-dot loading" id="modelStatusDot"></span>
+          <span id="modelStatusText">Loading AI &amp; Hand Model…</span>
+        </div>
+
+        <!-- Language Switch Button -->
+        <button
+          id="langSwitchBtn"
+          class="lang-switch-btn"
+          type="button"
+          aria-label="Switch Language"
+        >
+          <span class="lang-flag" id="langFlag">EN</span>
+          <span class="lang-divider">/</span>
+          <span class="lang-label" id="langSwitchText">Switch to Bahasa Melayu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="main-grid">
+      <!-- Left Column: Camera + Subtitle Below Camera -->
+      <section class="stage-column">
+        <div class="camera-card glass-panel">
+          <div class="camera-header">
+            <div class="camera-title-row">
+              <span class="live-badge" id="liveBadge">OFFLINE</span>
+              <span id="cameraLabel">Live Webcam Feed</span>
+            </div>
+            <div class="telemetry-row">
+              <span class="chip" id="chipFps">AI: 0 FPS</span>
+              <span class="chip" id="chipLatency">0 ms</span>
+              <span class="chip" id="chipHands">Hands: 0</span>
+              <span class="chip" id="chipSeq">Seq: 0/5</span>
+            </div>
+          </div>
+
+          <!-- Camera Viewport -->
+          <div class="camera-viewport" id="cameraViewport">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <canvas id="overlayCanvas"></canvas>
+
+            <div class="camera-placeholder" id="cameraPlaceholder">
+              <div class="placeholder-icon">📷</div>
+              <p id="placeholderText">Starting camera…</p>
+              <button id="retryCameraBtn" class="btn btn-primary hidden" type="button">
+                Enable Camera
+              </button>
+            </div>
+          </div>
+
+          <!-- Camera Toolbar -->
+          <div class="camera-toolbar">
+            <button id="toggleCameraBtn" class="btn btn-primary" type="button">
+              Pause Camera
+            </button>
+            <button id="toggleSkeletonBtn" class="btn btn-ghost active" type="button">
+              Hand Skeleton: ON
+            </button>
+            <button id="toggleFocusBtn" class="btn btn-ghost" type="button">
+              Dim Video BG: OFF
+            </button>
+          </div>
+        </div>
+
+        <!-- SUBTITLE SECTION DIRECTLY BELOW CAMERA -->
+        <section class="subtitle-card glass-panel" aria-live="polite">
+          <div class="subtitle-top">
+            <span class="subtitle-eyebrow" id="subtitleEyebrow">LIVE SIGN SUBTITLE</span>
+            <div class="confidence-wrap">
+              <span class="confidence-label" id="confidenceText">0%</span>
+              <div class="confidence-track">
+                <div class="confidence-fill" id="confidenceBar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subtitle-main" id="subtitleMain">
+            <span class="subtitle-value idle" id="subtitleValue">
+              Show your hand sign to the camera…
+            </span>
+            <span class="subtitle-alt" id="subtitleAlt"></span>
+          </div>
+
+          <!-- Top 3 Predictions -->
+          <div class="top-preds" id="topPreds"></div>
+
+          <!-- Spelled Word Builder -->
+          <div class="spelled-box">
+            <div class="spelled-header">
+              <span class="spelled-label" id="spelledLabel">Spelled Word / Text:</span>
+              <div class="spelled-actions">
+                <button id="speakBtn" class="btn btn-xs btn-accent" type="button">🔊 Speak</button>
+                <button id="spaceBtn" class="btn btn-xs btn-ghost" type="button">Space</button>
+                <button id="backspaceBtn" class="btn btn-xs btn-ghost" type="button">⌫</button>
+                <button id="clearBtn" class="btn btn-xs btn-danger" type="button">Clear</button>
+              </div>
+            </div>
+            <div class="spelled-output" id="spelledOutput">—</div>
+            <p class="spelled-hint" id="spelledHint">
+              Hold a fingerspelling letter (A–Z) steady for ~0.8s to add it automatically.
+            </p>
+          </div>
+        </section>
+      </section>
+
+      <!-- Right Column: Model Architecture + Dataset Explorer -->
+      <aside class="side-column">
+        <!-- Pipeline Status Card -->
+        <section class="info-card glass-panel">
+          <h2 id="pipelineTitle">Active Web AI Pipeline</h2>
+          <div class="pipeline-list">
+            <div class="pipeline-item">
+              <span class="pipe-badge" id="pipeHandState">…</span>
+              <div>
+                <strong id="pipeHandTitle">Hand Landmark Detector</strong>
+                <p id="pipeHandDesc">MediaPipe 21-keypoint dual-hand tracker (models/hand_landmarker.task)</p>
+              </div>
+            </div>
+            <div class="pipeline-item">
+              <span class="pipe-badge" id="pipeModelState">…</span>
+              <div>
+                <strong id="pipeModelTitle">LSTM Sequence Classifier</strong>
+                <p id="pipeModelDesc">5-frame × 126-feature temporal model (msl_gesture.tflite weights)</p>
+              </div>
+            </div>
+            <div class="pipeline-item">
+              <span class="pipe-badge" id="pipeDataState">…</span>
+              <div>
+                <strong id="pipeDataTitle">MSL Training Dataset</strong>
+                <p id="pipeDataDesc">9,399 sequences across 34 classes (data/sequences.npz)</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dataset / Sign Dictionary Card -->
+        <section class="dataset-card glass-panel">
+          <div class="dataset-header">
+            <div>
+              <h2 id="datasetTitle">MSL Sign Library &amp; Dataset</h2>
+              <p class="dataset-meta" id="datasetMeta">Loading dataset…</p>
+            </div>
+            <button id="demoCycleBtn" class="btn btn-xs btn-accent" type="button">
+              ▶ Test Random Sample
+            </button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-tabs" role="tablist">
+              <button class="filter-tab active" data-filter="all" id="tabAll" type="button">All (34)</button>
+              <button class="filter-tab" data-filter="word" id="tabWords" type="button">Words (8)</button>
+              <button class="filter-tab" data-filter="letter" id="tabLetters" type="button">A–Z (26)</button>
+            </div>
+            <input
+              type="search"
+              id="signSearch"
+              class="search-input"
+              placeholder="Search sign…"
+              aria-label="Search sign"
+            />
+          </div>
+
+          <div class="sign-grid" id="signGrid"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    if (window.location.protocol === "file:") {
+      window.addEventListener("DOMContentLoaded", function () {
+        var dot = document.getElementById("modelStatusDot");
+        var statusText = document.getElementById("modelStatusText");
+        var placeholder = document.getElementById("placeholderText");
+        if (dot) dot.className = "status-dot error";
+        if (statusText) statusText.textContent = "Open via local server (start_website.bat)";
+        if (placeholder) {
+          placeholder.textContent =
+            "Cannot load AI models from file://. Double-click start_website.bat to open the website on http://127.0.0.1:8000.";
+        }
+      });
+    }
+  </script>
+  <script type="module" src="script.js?v=4"></script>
+</body>
+</html>
